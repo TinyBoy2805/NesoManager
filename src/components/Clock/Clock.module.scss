@@ -1,0 +1,28 @@
+@use '../../styles/abstracts/variables' as var;
+
+.clockContainer
+{
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    padding: 0 24px 0 0;
+
+    .time, .date
+    {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        font-size: 13px;
+        p
+        {
+            color: rgba(var.$c7, 0.8);
+        }
+    }
+
+    .time
+    {
+        width: 100px;
+    }
+
+
+}

@@ -1,0 +1,214 @@
+@use '../../../styles/abstracts/variables' as var;
+@use '../../../styles/abstracts/mixins' as mixins;
+
+
+.container
+{
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 24px;
+    .currency
+    {
+        display: flex;
+        color: white;
+        justify-content: flex-end;
+        gap: 16px;
+
+        .box
+        {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: var.$c1;
+            padding: 16px;
+            border-radius: 10px;
+            gap: 8px;
+            box-shadow: rgba(255, 255, 255, 0.05) 0px 6px 24px 0px, rgba(255, 255, 255, 0.08) 0px 0px 0px 1px;
+            border: 1px solid transparent;
+            transition: .3s ease;
+            min-width: 200px;
+
+            &.neso:hover
+            {
+                box-shadow: rgba(var.$c4, 0.5) 0px 6px 24px 0px, rgba(var.$c4, 0.8) 0px 0px 0px 1px;
+                border: 1px solid var.$c4;
+                @include mixins.breathe(var.$c4);
+            }
+
+            &.nxpc:hover
+            {
+                box-shadow: rgba(var.$c2, 0.5) 0px 6px 24px 0px, rgba(var.$c2, 0.8) 0px 0px 0px 1px;
+                border: 1px solid var.$c2;
+                @include mixins.breathe(var.$c2);
+            }
+            &.usd:hover
+            {
+                box-shadow: rgba(var.$c9, 0.5) 0px 6px 24px 0px, rgba(var.$c9, 0.8) 0px 0px 0px 1px;
+                border: 1px solid var.$c9;
+                @include mixins.breathe(var.$c9);
+            }
+            &.vnd:hover
+            {
+                box-shadow: rgba(var.$c10, 0.5) 0px 6px 24px 0px, rgba(var.$c10, 0.8) 0px 0px 0px 1px;
+                border: 1px solid var.$c10;
+                @include mixins.breathe(var.$c10);
+            }
+
+            .icon
+            {
+                font-size: 40px;
+                border-right: 1px solid rgba(var.$c7, 50%);
+                padding: 0 8px 0 0;
+            }
+
+            .content
+            {
+                display: flex;
+                flex-direction: column;
+                align-items: flex-end;
+                padding: 0 0 0 8px;
+                gap: 8px;
+                .title
+                {
+                    font-size: 16px;
+                    color: rgba(var.$c7, 90%);
+                }
+
+                .value
+                {
+                    font-size: 30px;
+                    font-weight: bold;
+                }
+            }
+
+
+        }
+
+    }
+
+    .converter
+    {
+        background-color: var.$c1;
+        border-radius: 10px;
+        gap: 8px;
+        box-shadow: rgba(255, 255, 255, 0.05) 0px 6px 24px 0px, rgba(255, 255, 255, 0.08) 0px 0px 0px 1px;
+        border: 1px solid transparent;
+        transition: .3s ease;
+        padding: 24px;
+
+        header
+        {
+            h3
+            {
+                display: flex;
+                gap: 8px;
+                color: rgba(var.$c7, 90%);
+            }
+        }
+
+
+        .converterContent
+        {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+
+
+            button
+            {
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                width: 50px;
+                height: 50px;
+                border-radius: 999px;
+                border: none;
+                background-color: var.$c4;
+                cursor: pointer;
+
+                &:hover
+                {
+                    color: var.$c7;
+                }
+
+            }
+
+            .box
+            {
+                width: 50%;
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                gap: 8px;
+                background: var.$bg1;
+                padding: 24px;
+                border-radius: 10px;
+                box-shadow: rgba(255, 255, 255, 0.05) 0px 6px 24px 0px, rgba(255, 255, 255, 0.08) 0px 0px 0px 1px;
+
+                p
+                {
+                    font-size: 20px;
+                    color: rgba(var.$c7, 90%);
+                }
+
+                .input
+                {
+                    display: flex;
+
+                    input
+                    {
+                        width: 80%;
+                        font-size: 40px;
+                        border-top-left-radius: 10px;
+                        border-bottom-left-radius: 10px;
+                        border: none;
+                        background: transparent;
+                        color: var.$c2;
+                        padding: 8px 16px;
+                        outline: none;
+
+                        // &[type="number"]
+                        // {
+                        //     -moz-appearance: textfield;
+                        // }
+
+                        // &[type="number"]::-webkit-inner-spin-button,
+                        // &[type="number"]::-webkit-outer-spin-button
+                        // {
+                        //     -webkit-appearance: none;
+                        //     margin: 0;
+                        // }
+
+
+                    }
+
+                    select
+                    {
+                        width: 20%;
+                        text-align: center;
+                        border-radius: 10px;
+                        border: none;
+                        background-color: var.$c1;
+                        color: var.$c7;
+                        font-size: 20px;
+                        font-weight: bold;
+                        box-shadow: rgba(255, 255, 255, 0.05) 0px 6px 24px 0px, rgba(255, 255, 255, 0.08) 0px 0px 0px 1px;
+                        outline: none;
+
+                    }
+                }
+
+            }
+        }
+
+
+
+
+
+    }
+
+
+}

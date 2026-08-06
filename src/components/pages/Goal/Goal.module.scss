@@ -1,0 +1,451 @@
+@use '../../../styles/abstracts/variables' as var;
+
+.goalContainer
+{
+    padding: 24px;
+    display: grid;
+    grid-template-rows: repeat(6, minmax(100px, auto));
+    grid-template-columns: repeat(6, 1fr);
+    gap: 1rem;
+    grid-template-areas:
+        "wg1 wg1 wg4 wg4 wg6 wg6"
+        "wg1 wg1 wg4 wg4 wg6 wg6"
+        "wg2 wg2 wg4 wg4 wg6 wg6"
+        "wg2 wg2 wg4 wg4 wg6 wg6"
+        "wg3 wg3 wg4 wg4 wg6 wg6"
+        "wg3 wg3 wg5 wg5 wg6 wg6"
+    ;
+    color: var.$c7;
+    .wg1
+    {
+        display: flex;
+        flex-direction: column;
+        grid-area: wg1;
+        padding: 16px;
+        border: 1px solid transparent;
+        box-shadow: rgba(255, 255, 255, 0.05) 0px 6px 24px 0px, rgba(255, 255, 255, 0.08) 0px 0px 0px 1px;
+        border-radius: 10px;
+        gap: 16px;
+        background-color: var.$c1;
+
+        header
+        {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            h3
+            {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                color: var.$c7;
+            }
+            button
+            {
+                width: 24px;
+                height: 24px;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                font-size: 10px;
+                background-color: transparent;
+                border: none;
+                color: rgba(var.$c7, 0.5);
+                cursor: pointer;
+
+                &:hover
+                {
+                    color: rgba(var.$c7, 1);
+                }
+
+            }
+
+        }
+
+        .content
+        {
+            display: flex;
+            flex-direction: column;
+            // background-color: blue;
+            flex: 1;
+            justify-content: space-evenly;
+            .box
+            {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 8px;
+                // background-color: red;
+                // border: 1px solid black;
+
+                h4
+                {
+                    text-align: left;
+                    color: rgba(var.$c7, 90%);
+                }
+
+                .data
+                {
+                    display: flex;
+                    align-items: flex-end;
+                    gap: 8px;
+
+                    .value
+                    {
+                        font-size: 30px;
+                        input
+                        {
+                            background-color: transparent;
+                            border: none;
+                            font-size: 30px;
+                            color: var.$c4;
+                            font-weight: bold;
+                            max-width: 200px;
+                            text-align: right;
+                        }
+                    }
+
+                    .unit
+                    {
+                        font-size: 13px;
+                        color: rgba(var.$c7, 65%);
+                    }
+
+                }
+
+
+            }
+
+
+
+        }
+
+
+    }
+    .wg2
+    {
+        display: flex;
+        flex-direction: column;
+        grid-area: wg2;
+        padding: 16px;
+        border: 1px solid transparent;
+        box-shadow: rgba(255, 255, 255, 0.05) 0px 6px 24px 0px, rgba(255, 255, 255, 0.08) 0px 0px 0px 1px;
+        border-radius: 10px;
+        background-color: var.$c1;
+
+        header
+        {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+
+            .title
+            {
+                display: flex;
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 4px;
+                p
+                {
+                    font-size: 13px;
+                    color: rgba(var.$c7, 65%);
+                }
+            }
+        }
+
+        .content
+        {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            justify-content: space-evenly;
+            .row
+            {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+
+
+                h4
+                {
+                    color: rgba(var.$c7, 90%);
+                }
+
+                .data
+                {
+                    display: flex;
+                    align-items: flex-end;
+                    gap: 8px;
+
+                    .value
+                    {
+                        font-size: 20px;
+                    }
+
+                    .unit
+                    {
+                        color: rgba(var.$c7, 65%);
+                        font-size: 13px;
+                    }
+
+                }
+            }
+
+        }
+
+
+    }
+    .wg3
+    {
+        grid-area: wg3;
+        display: flex;
+        flex-direction: column;
+        padding: 16px;
+        border: 1px solid transparent;
+        box-shadow: rgba(255, 255, 255, 0.05) 0px 6px 24px 0px, rgba(255, 255, 255, 0.08) 0px 0px 0px 1px;
+        border-radius: 10px;
+        background-color: var.$c1;
+        gap: 16px;
+
+        header
+        {
+            h3
+            {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+            }
+
+        }
+
+    }
+    .wg4
+    {
+        grid-area: wg4;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        padding: 16px;
+        border: 1px solid transparent;
+        box-shadow: rgba(255, 255, 255, 0.05) 0px 6px 24px 0px, rgba(255, 255, 255, 0.08) 0px 0px 0px 1px;
+        border-radius: 10px;
+        background-color: var.$c1;
+        gap: 24px;
+
+        h3
+        {
+            display: flex;
+            gap: 8px;
+        }
+
+        p
+        {
+            display: flex;
+            text-align: center;
+            justify-content: center;
+            align-items: center;
+            gap: 4px;
+            margin-top: 4px;
+        }
+
+        .remain
+        {
+            display: flex;
+            gap: 8px;
+            color: rgba(var.$c7, 80%);
+            font-size: 17px;
+            span
+            {
+                color: var.$c4;
+            }
+        }
+
+    }
+    .wg5
+    {
+        grid-area: wg5;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        padding: 16px;
+        border: 1px solid transparent;
+        box-shadow: rgba(255, 255, 255, 0.05) 0px 6px 24px 0px, rgba(255, 255, 255, 0.08) 0px 0px 0px 1px;
+        border-radius: 10px;
+        background-color: var.$c1;
+    }
+    .wg6
+    {
+        display: flex;
+        flex-direction: column;
+        grid-area: wg6;
+        display: flex;
+        padding: 16px;
+        border: 1px solid transparent;
+        box-shadow: rgba(255, 255, 255, 0.05) 0px 6px 24px 0px, rgba(255, 255, 255, 0.08) 0px 0px 0px 1px;
+        border-radius: 10px;
+        background-color: var.$c1;
+
+        header
+        {
+            h3
+            {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+            }
+        }
+
+        .container
+        {
+            height: 100%;
+            padding: 8px 0;
+            ul
+            {
+                height: 700px;
+                padding: 16px 16px 16px 8px;
+                overflow-y: auto;
+                display: flex;
+                flex-direction: column;
+                gap: 12px;
+                li
+                {
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                    padding: 8px 16px;
+                    border-radius: 10px;
+                    background: var.$bg1;
+                    box-shadow: rgba(255, 255, 255, 0.05) 0px 6px 24px 0px, rgba(255, 255, 255, 0.08) 0px 0px 0px 1px;
+                    border: 1px solid transparent;
+                    transition: .3s ease;
+                    position: relative;
+
+                    .miniIncomeCard
+                    {
+                        display: flex;
+                        flex-direction: column;
+                        position: absolute;
+                        width: 100%;
+                        top: 0;
+                        left: 0;
+                        background-color: var.$c1;
+                        border-radius: 10px;
+                        padding: 16px;
+                        box-shadow: rgba(255, 255, 255, 0.05) 0px 6px 24px 0px, rgba(255, 255, 255, 0.08) 0px 0px 0px 1px;
+                        border: 1px solid var.$c5;
+                        box-shadow: rgba(var.$c5, 0.2) 0px 6px 24px 0px, rgba(var.$c5, 0.3) 0px 0px 0px 1px;
+                        gap: 12px;
+                        z-index: 11;
+                        animation: tooltip .3s ease forwards;
+                        pointer-events: none;
+
+                        &.reached
+                        {
+                            border: 1px solid var.$c2;
+                            box-shadow: rgba(var.$c2, 0.2) 0px 6px 24px 0px, rgba(var.$c2, 0.3) 0px 0px 0px 1px;
+                        }
+
+                        .income
+                        {
+                            display: flex;
+                            flex-direction: column;
+                            gap: 8px;
+
+                            div
+                            {
+                                display: flex;
+                                justify-content: space-between;
+                            }
+
+                        }
+
+                        .status
+                        {
+                            display: flex;
+                            align-items: center;
+                            justify-content: center;
+                            gap: 8px;
+                            color: var.$c5;
+                            font-weight: bold;
+                            font-size: 20px;
+
+                            &.reached
+                            {
+                                color: var.$c2;
+                            }
+
+
+                        }
+
+
+
+                        header
+                        {
+                            display: flex;
+                            align-items: center;
+                            gap: 4px;
+                        }
+                    }
+
+                    // &.reached:hover
+                    // {
+                    //     border: 1px solid var.$c2;
+                        // box-shadow: rgba(var.$c2, 0.3) 0px 6px 24px 0px, rgba(var.$c2, 0.5) 0px 0px 0px 1px;
+                    // }
+                    // &:hover
+                    // {
+                    //     border: 1px solid var.$c5;
+                    //     // box-shadow: rgba(var.$c5, 0.3) 0px 6px 24px 0px, rgba(var.$c5, 0.5) 0px 0px 0px 1px;
+                    // }
+
+
+                    .left
+                    {
+                        display: flex;
+                        flex-direction: column;
+                        gap: 4px;
+                        .date
+                        {
+                            font-size: 13px;
+                        }
+
+                        .value
+                        {
+                            font-size: 20px;
+                            color: var.$c2;
+                            span
+                            {
+                                font-size: 11px;
+                                color: rgba(var.$c7, 65%);
+                            }
+                        }
+                    }
+
+                }
+            }
+        }
+
+    }
+
+
+
+
+
+}
+
+@keyframes tooltip
+{
+    0%
+    {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    100%
+    {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}

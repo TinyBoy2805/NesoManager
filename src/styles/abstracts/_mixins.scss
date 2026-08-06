@@ -1,0 +1,89 @@
+
+@mixin center-div
+{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+
+@keyframes breathe
+{
+    0%
+    {
+        box-shadow:
+            var(--shadow-start);
+    }
+
+    50%
+    {
+        box-shadow:
+            var(--shadow-end);
+    }
+
+    100%
+    {
+        box-shadow:
+            var(--shadow-start);
+    }
+}
+
+@keyframes flash {
+    0%, 100% {
+        background: linear-gradient(
+            180deg,
+            #0F1020,
+            #0A0A14
+        );
+    }
+
+    10% {
+        background: linear-gradient(
+            180deg,
+            #eef7ff,
+            #9fcfff
+        );
+    }
+
+    20% {
+        background: linear-gradient(
+            180deg,
+            #0F1020,
+            #0A0A14
+        );
+    }
+
+    30% {
+        background: linear-gradient(
+            180deg,
+            #dcefff,
+            #8cbcff
+        );
+    }
+
+    100% {
+        background: linear-gradient(
+            180deg,
+            #0F1020,
+            #0A0A14
+        );
+    }
+}
+
+@mixin flash
+{
+    animation: flash 1s ease-in infinite;
+}
+
+@mixin breathe($color)
+{
+    --shadow-start:
+        #{rgba($color, .3)} 0px 6px 24px 0px,
+        #{rgba($color, .8)} 0px 0px 0px 1px;
+
+    --shadow-end:
+        #{rgba($color, .7)} 0px 8px 40px 0px,
+        #{rgba($color, 1)} 0px 0px 0px 1px;
+
+    animation: breathe 3s ease-in-out infinite;
+}

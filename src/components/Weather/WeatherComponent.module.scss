@@ -1,0 +1,18 @@
+@use '../../styles/abstracts/variables' as var;
+
+@use "sass:list";
+
+$colors: var.$c4, var.$c2, var.$c9;
+
+.weatherContainer
+{
+    display: flex;
+    gap: 12px;
+    padding: 16px 24px 0 0;
+    p
+    {
+        display: flex;
+        align-items: center;
+        font-size: 13px;
+    }
+}
