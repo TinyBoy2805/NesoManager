@@ -2,7 +2,6 @@ import { useState, useEffect } from "react";
 import { api } from "../../utils/axios";
 import scss from './WeatherComponent.module.scss'
 import { LocationOn, ThermostatRounded } from "@mui/icons-material";
-import Snowfall from 'react-snowfall'
 import Weather from "./Weather";
 import clearDay from "@meteocons/svg/fill/clear-day.svg";
 import clearNight from "@meteocons/svg/fill/clear-night.svg";

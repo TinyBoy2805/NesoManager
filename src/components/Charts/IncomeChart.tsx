@@ -43,7 +43,11 @@ const IncomeChart = (props: incomeChartData)=>
                 />
 
                 <Tooltip
-                    formatter={(value: number) => `${value.toFixed(1)}%`}
+                    formatter={(value)=>
+                    {
+                        if (value === undefined || value === null) return "";
+                        return `${Number(value).toFixed(1)}%`;
+                    }}
                     cursor={{ fill: "rgba(255,255,255,.05)" }}
                 />
 
