@@ -9,7 +9,7 @@ import USDtoVND from './Cards/CurrencyCards/USDtoVND';
 import { getNXPCPrice } from '../../../utils/CoinGecko';
 import { getUSDInVND } from '../../../utils/USDRate';
 import dayjs from 'dayjs';
-import { get, ref } from 'firebase/database';
+import { get, limitToLast, orderByKey, query, ref } from 'firebase/database';
 import { db } from '../../../firebase/firebase';
 import { formatCurrency2 } from '../../../utils/formatCurrency';
 import DailyGoalChart from '../../Charts/DailyGoalChart';
@@ -43,6 +43,51 @@ const Dashboard = ()=>
     const percent = dailyGoal > 0 ? Number((totalMonthValue / (dailyGoal*30))*100).toFixed(2) : 0
 
     const [monthlyValue, setMonthlyValue] = useState<{ day: string; profit: number; }[]>([])
+    const [weeklyValue, setWeeklyValue] = useState<number>(0)
+
+
+    useEffect(()=>
+    {
+        const getWeeklyIncome = async ()=>
+        {
+            const lastSevenBossIncomeRef = query(
+                ref(db, "boss_income"),
+                orderByKey(),
+                limitToLast(7)
+            )
+            const lastSevenMarketIncomeRef = query(
+                ref(db, "market_income"),
+                orderByKey(),
+                limitToLast(7)
+            )
+            const lastSevenFarmIncomeRef = query(
+                ref(db, "farm_income"),
+                orderByKey(),
+                limitToLast(7)
+            )
+
+            const bossIncomes: Record<string, {date: string, value: number}> = await get(lastSevenBossIncomeRef).then((snapshot)=>(snapshot.exists() ? snapshot.val() : {})).catch(err=>{console.error(err)})
+            const marketIncomes: Record<string, {date: string, value: number}> = await get(lastSevenMarketIncomeRef).then((snapshot)=>(snapshot.exists() ? snapshot.val() : {})).catch(err=>{console.error(err)})
+            const farmIncomes: Record<string, {date: string, value: number}> = await get(lastSevenFarmIncomeRef).then((snapshot)=>(snapshot.exists() ? snapshot.val() : {})).catch(err=>{console.error(err)})
+
+            let totalWeek = 0
+            Object.values(bossIncomes).forEach((dt) =>
+            {
+                totalWeek += dt.value
+            })
+            Object.values(marketIncomes).forEach((dt)=>
+            {
+                totalWeek += dt.value
+            })
+            Object.values(farmIncomes).forEach((dt)=>
+            {
+                totalWeek += dt.value
+            })
+            setWeeklyValue(totalWeek)
+
+        }
+        getWeeklyIncome()
+    }, [])
 
 
     useEffect(()=>
@@ -52,9 +97,24 @@ const Dashboard = ()=>
             try
             {
 
-                const bossIncomes: Record<string, {date: string, value: number}> = await get(ref(db, "boss_income")).then((snapshot)=>(snapshot.exists() ? snapshot.val() : [])).catch(err=>{console.error(err)})
-                const marketIncomes: Record<string, {date: string, value: number}> = await get(ref(db, "market_income")).then((snapshot)=>(snapshot.exists() ? snapshot.val() : [])).catch(err=>{console.error(err)})
-                const farmIncomes: Record<string, {date: string, value: number}> = await get(ref(db, "farm_income")).then((snapshot)=>(snapshot.exists() ? snapshot.val() : [])).catch(err=>{console.error(err)})
+                const monthlyBossIncomeRef = query(
+                    ref(db, "boss_income"),
+                    orderByKey(),
+                    limitToLast(30)
+                )
+                const monthlyMarketIncomeRef = query(
+                    ref(db, "market_income"),
+                    orderByKey(),
+                    limitToLast(30)
+                )
+                const monthlyFarmIncomeRef = query(
+                    ref(db, "farm_income"),
+                    orderByKey(),
+                    limitToLast(30)
+                )
+                const bossIncomes: Record<string, {date: string, value: number}> = await get(monthlyBossIncomeRef).then((snapshot)=>(snapshot.exists() ? snapshot.val() : {})).catch(err=>{console.error(err)})
+                const marketIncomes: Record<string, {date: string, value: number}> = await get(monthlyMarketIncomeRef).then((snapshot)=>(snapshot.exists() ? snapshot.val() : {})).catch(err=>{console.error(err)})
+                const farmIncomes: Record<string, {date: string, value: number}> = await get(monthlyFarmIncomeRef).then((snapshot)=>(snapshot.exists() ? snapshot.val() : {})).catch(err=>{console.error(err)})
 
 
                 const boss: {date: string, value: number}[] = []
@@ -224,7 +284,7 @@ const Dashboard = ()=>
                     </div>
                     <div className={scss.dataContainer}>
                         <p className={scss.data} style={{color: "#858AE3"}}>
-                            125.5k
+                            {formatCurrency2(weeklyValue)}
                         </p>
                         <p className={scss.unit}>
                             Neso

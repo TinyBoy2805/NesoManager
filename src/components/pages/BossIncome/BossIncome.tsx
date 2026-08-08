@@ -3,7 +3,7 @@ import { formatCurrency2 } from "../../../utils/formatCurrency"
 import scss from './BossIncome.module.scss'
 import { Add, Close, Equalizer, Savings, TrendingUp } from "@mui/icons-material"
 import { useEffect, useState } from "react"
-import { get, ref, remove, set } from "firebase/database"
+import { get, limitToLast, orderByKey, query, ref, remove, set } from "firebase/database"
 import { db } from "../../../firebase/firebase"
 
 const headerCells = [
@@ -95,7 +95,13 @@ const BossIncome = ()=>
 
     const getIncomes = async ()=>
     {
-        await get(ref(db, "boss_income")).then(snapshot=>
+        const q = query(
+            ref(db, "boss_income"),
+            orderByKey(),
+            limitToLast(30)
+        )
+
+        await get(q).then(snapshot=>
         {
             if(snapshot.exists())
             {
@@ -108,7 +114,7 @@ const BossIncome = ()=>
             console.log(err)
         })
     }
-    
+
     useEffect(()=>
     {
         getIncomes()
