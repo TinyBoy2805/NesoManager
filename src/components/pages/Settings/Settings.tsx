@@ -1,5 +1,5 @@
 
-import scss from './Settings.module.scss'
+// import scss from './Settings.module.scss'
 
 
 
