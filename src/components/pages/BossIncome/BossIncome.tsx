@@ -1,14 +1,17 @@
 import BasicTable from "../../Tables/BasicTable"
 import { formatCurrency2 } from "../../../utils/formatCurrency"
 import scss from './BossIncome.module.scss'
-import { Add, Close, Equalizer, Savings, TrendingUp } from "@mui/icons-material"
+import { Add, Close, Edit, Equalizer, Savings, TrendingUp } from "@mui/icons-material"
 import { useEffect, useState } from "react"
-import { get, limitToLast, orderByKey, query, ref, remove, set } from "firebase/database"
+import { get, limitToLast, orderByKey, query, ref, remove, set, update } from "firebase/database"
 import { db } from "../../../firebase/firebase"
+import AreaChartComponent from "../../Charts/AreaChartComponent"
 
 const headerCells = [
     "Date",
     "Gross Income",
+    "Performance",
+    "vs Avg",
     "Unit",
     "Action"
 ]
@@ -18,6 +21,11 @@ const BossIncome = ()=>
 {
 
     const [open, setOpen] = useState<boolean>(false)
+    const [edit, setEdit] = useState<boolean>(false)
+    const [editValue, setEditValue] = useState<{date: string, value: number}>({
+        date: "",
+        value: 0
+    })
     const [income, setIncome] = useState<{date: string, value: number}>({
         date: "",
         value: 0
@@ -44,16 +52,27 @@ const BossIncome = ()=>
         })
     }
 
-    const convertRawDataToTableData = (rawData: Record<string, {date: string, value: number}>): {date: string, income: string, unit: string}[]=>
+    const convertRawDataToTableData = (rawData: Record<string, {date: string, value: number}>): {date: string, income: number, unit: string}[]=>
     {
-        const objs: {date: string, income: string, unit: string}[] = []
+        const objs: {date: string, income: number, unit: string}[] = []
 
         Object.values(rawData).forEach((dt)=>
         {
-            const obj: {date: string, income: string, unit: string} = {date: dt.date, income: formatCurrency2(dt.value), unit: "neso"}
+            const obj: {date: string, income: number, unit: string} = {date: dt.date, income: dt.value, unit: "neso"}
             objs.push(obj)
         })
 
+        return objs
+    }
+
+    const converRawDataToAreaChartData = (rawData: Record<string, {date: string, value: number}>): {day: string, profit: number}[]=>
+    {
+        const objs: {day: string, profit: number}[] = []
+        Object.values(rawData).forEach((dt)=>
+        {
+            const obj: {day: string, profit: number} = {day: dt.date, profit: dt.value}
+            objs.push(obj)
+        })
         return objs
     }
 
@@ -87,6 +106,20 @@ const BossIncome = ()=>
         {
             await remove(ref(db, `boss_income/${id}`))
             await getIncomes()
+        }catch(err)
+        {
+            console.log(err)
+        }
+    }
+
+    const editRow = async (id: string, newValue: number)=>
+    {
+        try
+        {
+            const bossIncomeRef = ref(db, `boss_income/${id}`)
+            await update(bossIncomeRef, {
+                value: newValue
+            })
         }catch(err)
         {
             console.log(err)
@@ -172,6 +205,43 @@ const BossIncome = ()=>
                 ):
                 ""
             }
+            {
+                (edit && editValue.date!=="") ?
+                (
+                    <form action="" className={scss.modal}>
+                        <button className={scss.close} onClick={(e)=>
+                            {
+                                e.preventDefault();
+                                setEdit(false)
+                            }}>
+                            <Close/>
+                        </button>
+                        <h3>Edit Boss Income</h3>
+                        <label htmlFor="">
+                            Date
+                            <input type="text" disabled value={editValue.date}/>
+                        </label>
+                        <label htmlFor="">
+                            Income
+                            <input type="number" onChange={(e)=>
+                                {
+                                    setEditValue(prev => ({
+                                        ...prev, value: Number(e.target.value)
+                                    }))
+
+                                }}/>
+                        </label>
+                        <button className={scss.add} onClick={async (e)=>
+                            {
+                                e.preventDefault();
+                                editRow(editValue.date, editValue.value);
+                                setEdit(false)
+                                await getIncomes()
+                            }}><Edit/> Edit</button>
+                    </form>
+                ):
+                ""
+            }
 
             <div className={scss.action}>
                 <button onClick={()=>
@@ -223,8 +293,22 @@ const BossIncome = ()=>
                     </div>
                 </div>
             </div>
+            <div className={scss.chartContainer}>
+                <div className={scss.chart}>
+                    <h3>Boss Income Trend</h3>
+                    <AreaChartComponent data={converRawDataToAreaChartData(data)}/>
+                </div>
+            </div>
             <div className={scss.table}>
-                <BasicTable headerCells={headerCells} dataRows={convertRawDataToTableData(data)} onDelete={deleteRow}/>
+                <BasicTable
+                    headerCells={headerCells}
+                    dataRows={convertRawDataToTableData(data)}
+                    onDelete={deleteRow}
+                    highestValue={badgeValue.highest}
+                    avgValue={badgeValue.avg}
+                    setEdit={setEdit}
+                    setEditValue={setEditValue}
+                />
             </div>
         </div>
     )

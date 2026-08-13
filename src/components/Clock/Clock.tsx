@@ -2,7 +2,10 @@
 import { useState, useEffect } from 'react';
 import scss from './Clock.module.scss';
 import { AccessTime, CalendarMonth } from '@mui/icons-material';
+import dayjs from 'dayjs';
+import { formatDate1 } from '../../utils/formatDate';
 
+const TODAY = dayjs().format("YYYY-MM-DD")
 
 function getCurrentDate(): string
 {
@@ -11,10 +14,7 @@ function getCurrentDate(): string
         "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"
     ];
     const dayName = days[date.getDay()];
-    const day = String(date.getDate()).padStart(2, "0");
-    const month = String(date.getMonth() + 1).padStart(2, "0");
-    const year = date.getFullYear();
-    return `${dayName} ${day}.${month}.${year}`;
+    return `${dayName}, ${formatDate1(TODAY)}`;
 }
 function getCurrentTime(): string
 {

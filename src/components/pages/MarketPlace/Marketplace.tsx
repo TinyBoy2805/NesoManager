@@ -1,14 +1,17 @@
 import BasicTable from "../../Tables/BasicTable"
 import { formatCurrency2 } from "../../../utils/formatCurrency"
 import scss from '../BossIncome/BossIncome.module.scss'
-import { Add, Close, Equalizer, Savings, TrendingUp } from "@mui/icons-material"
+import { Add, Close, Edit, Equalizer, Savings, TrendingUp } from "@mui/icons-material"
 import { useEffect, useState } from "react"
-import { ref, set, get, remove, limitToLast, orderByKey, query } from "firebase/database"
+import { ref, set, get, remove, limitToLast, orderByKey, query, update } from "firebase/database"
 import { db } from "../../../firebase/firebase"
+import AreaChartComponent from "../../Charts/AreaChartComponent"
 
 const headerCells = [
     "Date",
     "Gross Income",
+    "Performance",
+    "vs Avg",
     "Unit",
     "Action"
 ]
@@ -18,7 +21,11 @@ const Marketplace = ()=>
 {
 
     const [open, setOpen] = useState<boolean>(false)
-
+    const [edit, setEdit] = useState<boolean>(false)
+    const [editValue, setEditValue] = useState<{date: string, value: number}>({
+        date: "",
+        value: 0
+    })
     const [income, setIncome] = useState<{date: string, value: number}>({
             date: "",
             value: 0
@@ -47,16 +54,27 @@ const Marketplace = ()=>
         })
     }
 
-    const convertRawDataToTableData = (rawData: Record<string, {date: string, value: number}>): {date: string, income: string, unit: string}[]=>
+    const convertRawDataToTableData = (rawData: Record<string, {date: string, value: number}>): {date: string, income: number, unit: string}[]=>
     {
-        const objs: {date: string, income: string, unit: string}[] = []
+        const objs: {date: string, income: number, unit: string}[] = []
 
         Object.values(rawData).forEach((dt)=>
         {
-            const obj: {date: string, income: string, unit: string} = {date: dt.date, income: formatCurrency2(dt.value), unit: "neso"}
+            const obj: {date: string, income: number, unit: string} = {date: dt.date, income: dt.value, unit: "neso"}
             objs.push(obj)
         })
 
+        return objs
+    }
+
+    const converRawDataToAreaChartData = (rawData: Record<string, {date: string, value: number}>): {day: string, profit: number}[]=>
+    {
+        const objs: {day: string, profit: number}[] = []
+        Object.values(rawData).forEach((dt)=>
+        {
+            const obj: {day: string, profit: number} = {day: dt.date, profit: dt.value}
+            objs.push(obj)
+        })
         return objs
     }
 
@@ -118,6 +136,20 @@ const Marketplace = ()=>
         }
     }
 
+    const editRow = async (id: string, newValue: number)=>
+    {
+        try
+        {
+            const marketIncomeRef = ref(db, `market_income/${id}`)
+            await update(marketIncomeRef, {
+                value: newValue
+            })
+        }catch(err)
+        {
+            console.log(err)
+        }
+    }
+
     useEffect(()=>
     {
         getIncomes()
@@ -158,7 +190,43 @@ const Marketplace = ()=>
                 ):
                 ""
             }
+            {
+                (edit && editValue.date!=="") ?
+                (
+                    <form action="" className={scss.modal}>
+                        <button className={scss.close} onClick={(e)=>
+                            {
+                                e.preventDefault();
+                                setEdit(false)
+                            }}>
+                            <Close/>
+                        </button>
+                        <h3>Edit Market Income</h3>
+                        <label htmlFor="">
+                            Date
+                            <input type="text" disabled value={editValue.date}/>
+                        </label>
+                        <label htmlFor="">
+                            Income
+                            <input type="number" onChange={(e)=>
+                                {
+                                    setEditValue(prev => ({
+                                        ...prev, value: Number(e.target.value)
+                                    }))
 
+                                }}/>
+                        </label>
+                        <button className={scss.add} onClick={async (e)=>
+                            {
+                                e.preventDefault();
+                                editRow(editValue.date, editValue.value);
+                                setEdit(false)
+                                await getIncomes()
+                            }}><Edit/> Edit</button>
+                    </form>
+                ):
+                ""
+            }
 
 
 
@@ -190,7 +258,7 @@ const Marketplace = ()=>
                     </div>
                     <div className={scss.dataContainer}>
                         <p className={scss.data} style={{color: "#BCE784"}}>
-                             {formatCurrency2(badgeValue.highest)}
+                            {formatCurrency2(badgeValue.highest)}
                         </p>
                         <p className={scss.unit}>
                             Neso
@@ -212,8 +280,22 @@ const Marketplace = ()=>
                     </div>
                 </div>
             </div>
+            <div className={scss.chartContainer}>
+                <div className={scss.chart}>
+                    <h3>Marketplace Income Trend</h3>
+                    <AreaChartComponent data={converRawDataToAreaChartData(data)}/>
+                </div>
+            </div>
             <div className={scss.table}>
-                <BasicTable headerCells={headerCells} dataRows={convertRawDataToTableData(data)} onDelete={deleteRow}/>
+                <BasicTable
+                    headerCells={headerCells}
+                    dataRows={convertRawDataToTableData(data)}
+                    onDelete={deleteRow}
+                    highestValue={badgeValue.highest}
+                    avgValue={badgeValue.avg}
+                    setEdit={setEdit}
+                    setEditValue={setEditValue}
+                />
             </div>
         </div>
     )

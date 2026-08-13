@@ -1,14 +1,12 @@
-
 import { AttachMoney, Calculate, CurrencyExchange, Diamond, Paid, Payments, Sync } from '@mui/icons-material'
 import scss from './Finance.module.scss'
 import { useEffect, useState } from 'react'
-import { getUSDInVND } from '../../../utils/USDRate'
-import { getNXPCPrice } from '../../../utils/CoinGecko'
 import { get, ref } from 'firebase/database'
 import { db } from '../../../firebase/firebase'
 import { formatCurrency2 } from '../../../utils/formatCurrency'
 import { ArrowRight } from 'iconsax-reactjs'
-
+import { useCurrencyStore } from '../../../utils/CurrencyStore'
+import { FIVE_MINUTES } from '../Dashboard/Dashboard'
 
 const formatCurrency = (value: string): string =>
 {
@@ -27,35 +25,18 @@ const NESO_RATE = 100_000;
 const Finance = ()=>
 {
 
-    const [price, setPrice] = useState({
-        nxpcInVND: 0,
-        nxpcInUSD: 0,
-        usdInVND: 0
-    })
+    const {
+        USD_IN_VND,
+        NXPC_IN_USD,
+        NXPC_IN_VND,
+        fetchCurrency
+    } = useCurrencyStore()
 
     useEffect(()=>
     {
-
-        const fetchData = async ()=>
-        {
-            try
-            {
-                const [data1, data2] = await Promise.allSettled([
-                    getUSDInVND(),
-                    getNXPCPrice()
-                ])
-
-                if(data1.status === "fulfilled") setPrice(prev=>({...prev, usdInVND: data1.value.VND}))
-                if(data2.status === "fulfilled") setPrice(prev=>({...prev, nxpcInUSD: data2.value.usd, nxpcInVND: data2.value.vnd}))
-            }catch(err)
-            {
-                console.log(err)
-            }
-        }
-        fetchData()
-
-
-    }, [])
+        const interval = setInterval(fetchCurrency, FIVE_MINUTES)
+        return ()=> clearInterval(interval)
+    }, [fetchCurrency])
 
     const convertMoney = (money: number, from: string, to: string): number =>
     {
@@ -64,9 +45,9 @@ const Finance = ()=>
             switch(to)
             {
                 case "USD":
-                    return money * price.nxpcInUSD
+                    return money * NXPC_IN_USD
                 case "VND":
-                    return money * price.nxpcInVND
+                    return money * NXPC_IN_VND
                 case "NESO":
                     return money * NESO_RATE
                 default:
@@ -78,11 +59,11 @@ const Finance = ()=>
             switch(to)
             {
                 case "NXPC":
-                    return (price.nxpcInUSD) ? money / price.nxpcInUSD : 0
+                    return (NXPC_IN_USD) ? money / NXPC_IN_USD : 0
                 case "VND":
-                    return money * price.usdInVND
+                    return money * USD_IN_VND
                 case "NESO":
-                    return ((price.nxpcInUSD) ? money / price.nxpcInUSD : 0) * NESO_RATE
+                    return ((NXPC_IN_USD) ? money / NXPC_IN_USD : 0) * NESO_RATE
                 default:
                     return money;
             }
@@ -92,11 +73,11 @@ const Finance = ()=>
             switch(to)
             {
                 case "USD":
-                    return (price.usdInVND) ? money / price.usdInVND : 0
+                    return (USD_IN_VND) ? money / USD_IN_VND : 0
                 case "NXPC":
-                    return (price.nxpcInVND) ? money / price.nxpcInVND : 0
+                    return (NXPC_IN_VND) ? money / NXPC_IN_VND : 0
                 case "NESO":
-                    return ((price.nxpcInVND) ? money / price.nxpcInVND : 0) * NESO_RATE
+                    return ((NXPC_IN_VND) ? money / NXPC_IN_VND : 0) * NESO_RATE
                 default:
                     return money;
             }
@@ -107,9 +88,9 @@ const Finance = ()=>
             switch(to)
             {
                 case "USD":
-                    return (money / NESO_RATE) * price.nxpcInUSD
+                    return (money / NESO_RATE) * NXPC_IN_USD
                 case "VND":
-                    return (money / NESO_RATE) * price.nxpcInVND
+                    return (money / NESO_RATE) * NXPC_IN_VND
                 case "NXPC":
                     return (money / NESO_RATE)
                 default:
@@ -147,7 +128,6 @@ const Finance = ()=>
     const [totalNeso, setTotalNeso] = useState<number>(0)
 
 
-
     useEffect(()=>
     {
         const getTotalNeso = async ()=>
@@ -182,9 +162,6 @@ const Finance = ()=>
     }, [])
 
 
-
-
-
     return (
         <div className={scss.container}>
 
@@ -207,14 +184,14 @@ const Finance = ()=>
                     <AttachMoney className={scss.icon} style={{color: "#2DE1C2"}}/>
                     <div className={scss.content}>
                         <p className={scss.title}>Current usd</p>
-                        <p className={scss.value} style={{color: "#2DE1C2"}}>{formatCurrency2((totalNeso/NESO_RATE)*price.nxpcInUSD)}</p>
+                        <p className={scss.value} style={{color: "#2DE1C2"}}>{formatCurrency2((totalNeso/NESO_RATE)*NXPC_IN_USD)}</p>
                     </div>
                 </div>
                 <div className={`${scss.box} ${scss.vnd}`}>
                     <Payments className={scss.icon} style={{color: "#FFC857"}}/>
                     <div className={scss.content}>
                         <p className={scss.title}>Current vnd</p>
-                        <p className={scss.value} style={{color: "#FFC857"}}>{formatCurrency2((totalNeso/NESO_RATE)*price.nxpcInUSD*price.usdInVND)}</p>
+                        <p className={scss.value} style={{color: "#FFC857"}}>{formatCurrency2((totalNeso/NESO_RATE)*NXPC_IN_USD*USD_IN_VND)}</p>
                     </div>
                 </div>
 
@@ -253,20 +230,15 @@ const Finance = ()=>
                                                 setFromValue(((totalNeso / NESO_RATE).toString()))
                                                 break;
                                             case "USD":
-                                                setFromValue((((totalNeso/NESO_RATE)*price.nxpcInUSD).toString()))
+                                                setFromValue((((totalNeso/NESO_RATE)*NXPC_IN_USD).toString()))
                                                 break;
                                             case "VND":
-                                                setFromValue((((totalNeso/NESO_RATE)*price.nxpcInUSD*price.usdInVND).toString()))
+                                                setFromValue((((totalNeso/NESO_RATE)*NXPC_IN_USD*USD_IN_VND).toString()))
                                                 break;
                                             default:
                                                 setFromValue("0")
                                                 break;
                                         }
-
-
-
-
-
 
                                     }}>Max</div>
                                 <select onChange={(e)=>
@@ -314,22 +286,22 @@ const Finance = ()=>
                         <h3>Exchange Rates</h3>
                     </header>
                     <div className={scss.rate_content}>
-                            <div className={scss.box}>
-                                <h4 style={{color: "#858AE3"}}>NESO <ArrowRight/> NXPC</h4>
-                                <p>{formatCurrency(`${NESO_RATE}`)} = 1 NXPC</p>
-                            </div>
-                            <div className={scss.box}>
-                                <h4 style={{color: "#BCE784"}}>NXPC <ArrowRight/> USD</h4>
-                                <p>1 = ${formatCurrency(price.nxpcInUSD.toString())}</p>
-                            </div>
-                            <div className={scss.box}>
-                                <h4 style={{color: "#2DE1C2"}}>NXPC <ArrowRight/> VND</h4>
-                                <p>1 = {formatCurrency(Math.floor(price.nxpcInVND).toString())} &#8363;</p>
-                            </div>
-                            <div className={scss.box}>
-                                <h4 style={{color: "#FFC857"}}>USD <ArrowRight/> VND</h4>
-                                <p>1 = {formatCurrency(Math.floor(price.usdInVND).toString())} &#8363;</p>
-                            </div>
+                        <div className={scss.box}>
+                            <h4 style={{color: "#858AE3"}}>NESO <ArrowRight/> NXPC</h4>
+                            <p>{formatCurrency(`${NESO_RATE}`)} = 1 NXPC</p>
+                        </div>
+                        <div className={scss.box}>
+                            <h4 style={{color: "#BCE784"}}>NXPC <ArrowRight/> USD</h4>
+                            <p>1 = ${formatCurrency(NXPC_IN_USD.toString())}</p>
+                        </div>
+                        <div className={scss.box}>
+                            <h4 style={{color: "#2DE1C2"}}>NXPC <ArrowRight/> VND</h4>
+                            <p>1 = {formatCurrency(Math.floor(NXPC_IN_VND).toString())} &#8363;</p>
+                        </div>
+                        <div className={scss.box}>
+                            <h4 style={{color: "#FFC857"}}>USD <ArrowRight/> VND</h4>
+                            <p>1 = {formatCurrency(Math.floor(USD_IN_VND).toString())} &#8363;</p>
+                        </div>
                     </div>
                 </div>
             </div>

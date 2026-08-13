@@ -94,16 +94,6 @@
                     .value
                     {
                         font-size: 30px;
-                        input
-                        {
-                            background-color: transparent;
-                            border: none;
-                            font-size: 30px;
-                            color: var.$c4;
-                            font-weight: bold;
-                            max-width: 150px;
-                            text-align: right;
-                        }
                     }
 
                     .unit
@@ -321,17 +311,26 @@
                     box-shadow: rgba(255, 255, 255, 0.05) 0px 6px 24px 0px, rgba(255, 255, 255, 0.08) 0px 0px 0px 1px;
                     border: 1px solid transparent;
                     transition: .3s ease;
-                    position: relative;
+                    // position: relative;
+
+                    .overlay
+                    {
+                        background-color: rgba(var.$c1, 55%);
+                        position: fixed;
+                        inset: 0;
+                    }
 
                     .miniIncomeCard
                     {
                         display: flex;
                         flex-direction: column;
                         position: absolute;
-                        width: 100%;
-                        top: 0;
-                        left: 0;
-                        background-color: var.$c1;
+                        width: 400px;
+                        max-width: 400px;
+                        top: 50%;
+                        left: 50%;
+                        transform: translate(-20%, -60%);
+                        background: var.$bg1;
                         border-radius: 10px;
                         padding: 16px;
                         box-shadow: rgba(255, 255, 255, 0.05) 0px 6px 24px 0px, rgba(255, 255, 255, 0.08) 0px 0px 0px 1px;
@@ -339,8 +338,8 @@
                         box-shadow: rgba(var.$c5, 0.2) 0px 6px 24px 0px, rgba(var.$c5, 0.3) 0px 0px 0px 1px;
                         gap: 12px;
                         z-index: 11;
-                        animation: tooltip .3s ease forwards;
                         pointer-events: none;
+
 
                         &.reached
                         {
@@ -390,16 +389,16 @@
                         }
                     }
 
-                    // &.reached:hover
-                    // {
-                    //     border: 1px solid var.$c2;
+                    &.reached:hover
+                    {
+                        border: 1px solid var.$c2;
                         // box-shadow: rgba(var.$c2, 0.3) 0px 6px 24px 0px, rgba(var.$c2, 0.5) 0px 0px 0px 1px;
-                    // }
-                    // &:hover
-                    // {
-                    //     border: 1px solid var.$c5;
-                    //     // box-shadow: rgba(var.$c5, 0.3) 0px 6px 24px 0px, rgba(var.$c5, 0.5) 0px 0px 0px 1px;
-                    // }
+                    }
+                    &:hover
+                    {
+                        border: 1px solid var.$c5;
+                        // box-shadow: rgba(var.$c5, 0.3) 0px 6px 24px 0px, rgba(var.$c5, 0.5) 0px 0px 0px 1px;
+                    }
 
 
                     .left

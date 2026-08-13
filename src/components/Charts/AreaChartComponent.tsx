@@ -1,10 +1,11 @@
 import { ResponsiveContainer, CartesianGrid, XAxis, YAxis, Tooltip, Area, AreaChart } from "recharts"
 import { formatCurrency2 } from "../../utils/formatCurrency";
+import { formatDate1, formatDate2 } from "../../utils/formatDate";
 
 
 
 
-type AreaData = { day: string; profit: number }
+export type AreaData = { day: string; profit: number }
 
 const AreaChartComponent = (props: { data: AreaData[] })=>
 {
@@ -34,13 +35,14 @@ const AreaChartComponent = (props: { data: AreaData[] })=>
                         tick={{ fill: "#fafafacd", fontSize: 12 }}   // c7
                         axisLine={false}
                         tickLine={false}
+                        tickFormatter={(value)=>`${formatDate2(value)}`}
                     />
 
                     <YAxis
                         tick={{ fill: "#fafafacd", fontSize: 12 }}   // c7
                         axisLine={false}
                         tickLine={false}
-                        tickFormatter={(value) => `$${value / 1000}k`}
+                        tickFormatter={(value) => `$${formatCurrency2(value)}`}
                     />
 
                     <Tooltip
@@ -51,11 +53,12 @@ const AreaChartComponent = (props: { data: AreaData[] })=>
                             boxShadow: "0 4px 6px -1px rgb(0 0 0 / 0.3)",
                             color: "#fafafa",                       // c7
                         }}
+                        labelFormatter={(value)=>`${formatDate1(String(value))}`}
                         formatter={(value) => [`${formatCurrency2(Number(value))} neso`, "Profit"]}
                     />
 
                     <Area
-                        type="monotone"
+                        type="linear"
                         dataKey="profit"
                         stroke="#858AE3"                          // c3
                         strokeWidth={2.5}

@@ -6,25 +6,27 @@ import { useEffect, useState } from 'react';
 import NXPCPrice from './Cards/CurrencyCards/NXPCPrice';
 import NXPCtoVND from './Cards/CurrencyCards/NXPCtoVND';
 import USDtoVND from './Cards/CurrencyCards/USDtoVND';
-import { getNXPCPrice } from '../../../utils/CoinGecko';
-import { getUSDInVND } from '../../../utils/USDRate';
 import dayjs from 'dayjs';
 import { get, limitToLast, orderByKey, query, ref } from 'firebase/database';
 import { db } from '../../../firebase/firebase';
 import { formatCurrency2 } from '../../../utils/formatCurrency';
 import DailyGoalChart from '../../Charts/DailyGoalChart';
+import { useCurrencyStore } from '../../../utils/CurrencyStore';
 
 const TODAY = dayjs().format("YYYY-MM-DD")
+export const FIVE_MINUTES = 5 * 60 * 1000
+export const DAY_OF_MONTH = 30
 
 const Dashboard = ()=>
 {
 
+    const {
+        USD_IN_VND,
+        NXPC_IN_USD,
+        NXPC_IN_VND,
+        fetchCurrency
+    } = useCurrencyStore()
 
-    const [nxpcPrice, setNXPCPrice] = useState({
-        vnd: 0,
-        usd: 0
-    })
-    const [usdPrice, setUSDPrice] = useState<number>(0)
     const [dailyGoal, setDailyGoal] = useState<number>(100000)
 
     const [dailyValue, setDailyValue] = useState({
@@ -40,11 +42,17 @@ const Dashboard = ()=>
     })
 
     const totalMonthValue = monthlyIncome.bossIncome + monthlyIncome.farmIncome + monthlyIncome.marketIncome
-    const percent = dailyGoal > 0 ? Number((totalMonthValue / (dailyGoal*30))*100).toFixed(2) : 0
+    const percent = dailyGoal > 0 ? Number((totalMonthValue / (dailyGoal*DAY_OF_MONTH))*100).toFixed(2) : 0
 
     const [monthlyValue, setMonthlyValue] = useState<{ day: string; profit: number; }[]>([])
     const [weeklyValue, setWeeklyValue] = useState<number>(0)
 
+
+    useEffect(()=>
+    {
+        const interval = setInterval(fetchCurrency, FIVE_MINUTES)
+        return ()=> clearInterval(interval)
+    }, [fetchCurrency])
 
     useEffect(()=>
     {
@@ -222,32 +230,7 @@ const Dashboard = ()=>
 
     }, [])
 
-    useEffect(()=>
-    {
-        const fetch = async ()=>
-        {
-            try
-            {
-                const [data1, data2] = await Promise.allSettled([
-                    getNXPCPrice(),
-                    getUSDInVND()
-                ])
 
-                if(data1.status === "fulfilled") setNXPCPrice(data1.value);
-                if(data2.status === "fulfilled") setUSDPrice(data2.value.VND);
-
-            }catch(err)
-            {
-                return err
-            }
-        }
-        fetch()
-
-        const interval = setInterval(fetch, 300_000)
-
-        return ()=> clearInterval(interval)
-
-    }, [])
 
 
 
@@ -309,9 +292,9 @@ const Dashboard = ()=>
 
 
             <div className={scss.container2}>
-                <NXPCPrice price={nxpcPrice.usd}/>
-                <NXPCtoVND price={nxpcPrice.vnd}/>
-                <USDtoVND price={usdPrice}/>
+                <NXPCPrice price={NXPC_IN_USD}/>
+                <NXPCtoVND price={NXPC_IN_VND}/>
+                <USDtoVND price={USD_IN_VND}/>
             </div>
 
             <div className={scss.container3}>

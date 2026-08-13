@@ -5,22 +5,33 @@ import TableContainer from '@mui/material/TableContainer';
 import TableHead from '@mui/material/TableHead';
 import TableRow from '@mui/material/TableRow';
 import Paper from '@mui/material/Paper';
-import { Delete } from '@mui/icons-material';
+import { Delete, Edit } from '@mui/icons-material';
+import PerformanceBar from '../PerformanceBar/PerformanceBar';
+import { formatCurrency2 } from '../../utils/formatCurrency';
+import { formatDate1 } from '../../utils/formatDate';
 
 
 export type tablePropsType = {
     headerCells: string[],
     dataRows: {
       date: string,
-      income: string,
+      income: number,
       unit: string
     }[],
+    highestValue: number,
+    avgValue: number
     onDelete: (date: string)=>void
+    setEdit: (value: boolean)=>void
+    setEditValue: (data : {date: string, value: number})=>void
 }
+
+
+
 
 
 const BasicTable = (props: tablePropsType)=>
 {
+
 
 
   return (
@@ -58,66 +69,174 @@ const BasicTable = (props: tablePropsType)=>
             </TableHead>
 
             <TableBody>
-                {props.dataRows.map((row) => (
-                    <TableRow
-                        key={row.date}
-                        hover
-                        sx={{
-                            transition: ".2s",
-                            "&:hover": {
-                                backgroundColor: "rgba(139,92,246,.08)",
-                            },
+                {
+                    props.dataRows.map((row) => (
 
-                            "& td": {
-                                // color: "#fafafa",
-                                borderBottom: "1px solid rgba(255,255,255,.04)",
-                            },
-                        }}
-                    >
-                        <TableCell align='center'
-                          sx={{
-                                color: "#fafafa",
-                                fontWeight: 500,
-
-                            }}>{row.date}</TableCell>
-                        <TableCell
-                            align='center'
+                        <TableRow
+                            key={row.date}
+                            hover
                             sx={{
-                                color: "#BCE784",
-                                fontWeight: 600,
+                                transition: ".2s",
+                                "&:hover": {
+                                    backgroundColor: "rgba(139,92,246,.08)",
+                                },
+
+                                "& td": {
+                                    // color: "#fafafa",
+                                    borderBottom: "1px solid rgba(255,255,255,.04)",
+                                },
                             }}
                         >
-                            {row.income}
-                        </TableCell>
-
-                        <TableCell align='center'
-                          sx={{
-                                color: "#fafafa",
-                                fontWeight: 500,
-
-                            }}>{row.unit}</TableCell>
-                        <TableCell align='center'
-                          sx={{
-                                color: "#fafafa",
-                                fontWeight: 500,
-
-                            }}>
-                                <button
-                                    style={{
-                                        backgroundColor: "transparent",
+                            <TableCell align='center'
+                                sx={{
                                         color: "#fafafa",
-                                        border: "none",
-                                        transition: ".3s ease",
-                                        cursor: "pointer",
-                                    }}
-                                    onClick={()=>
-                                    {
-                                        props.onDelete(row.date)
-                                    }}
-                                ><Delete/></button>
+                                        fontWeight: 500,
+
+                                    }}>
+                                    {formatDate1(row.date)}
                             </TableCell>
-                    </TableRow>
-                ))}
+
+                            <TableCell
+                                align='center'
+                                sx={{
+                                    color: "#BCE784",
+                                    fontWeight: 600,
+                                }}
+                            >
+                                {formatCurrency2(row.income)}
+                            </TableCell>
+
+                            <TableCell
+                                align='center'
+                                sx={{
+                                    color: "#BCE784",
+                                    fontWeight: 600,
+                                    width: "200px",
+                                    maxWidth: "200px",
+                                }}
+                            >
+                                <PerformanceBar value={row.income} hightestValue={props.highestValue}/>
+                            </TableCell>
+
+                            <TableCell
+                                align='center'
+                                sx={{
+                                    color: "#BCE784",
+                                    fontWeight: 600,
+                                    width: "200px",
+                                    maxWidth: "200px"
+                                }}
+                            >
+                                <div style={{
+                                    // background: "yellow",
+                                    width: "100%",
+                                    display: "flex", alignItems: "center", justifyContent: "center"
+                                }}>
+                                    {
+                                        (()=>
+                                        {
+                                            const fluctuation = Math.floor(((row.income - props.avgValue) / props.avgValue) * 100)
+
+                                            if(fluctuation >= 0)
+                                            {
+                                                return (
+                                                    <div style={{ width: "50%" ,display: "flex", gap: "8px", alignItems: "center", justifyContent: "flex-start", paddingLeft: "12%", color: "#BCE784"}}>
+                                                        <span>↗</span>
+                                                        <span>+{fluctuation}%</span>
+                                                    </div>
+                                                )
+                                            }
+
+
+
+                                            return (
+                                                <div style={{ width: "50%", display: "flex", gap: "8px", alignItems: "center", justifyContent: "flex-start", paddingLeft: "12%", color: "#D1495B"}}>
+                                                    <span>↘</span>
+                                                    <span>-{Math.abs(fluctuation)}%</span>
+                                                </div>
+                                            )
+                                        })()
+                                    }
+                                </div>
+                            </TableCell>
+
+                            <TableCell align='center'
+                            sx={{
+                                    color: "#fafafa",
+                                    fontWeight: 500,
+
+                                }}>
+                                    {row.unit}
+                            </TableCell>
+
+                            <TableCell align='center'
+                                sx={{
+                                        color: "#fafafa",
+                                        fontWeight: 500,
+
+                                    }}>
+
+
+                                    <div style={{
+                                        display: "flex", alignItems: "center", justifyContent: "center", gap: "8px"
+                                    }}>
+                                        <button
+                                            style={{
+                                                backgroundColor: "transparent",
+                                                color: `#7e7e7e`,
+                                                border: "none",
+                                                transition: ".1s ease",
+                                                cursor: "pointer",
+                                            }}
+                                            onMouseEnter={(e) =>
+                                            {
+                                                e.currentTarget.style.color = "#fafafa";
+                                            }}
+                                            onMouseLeave={(e) =>
+                                            {
+                                                e.currentTarget.style.color = "#7e7e7e";
+                                            }}
+                                            onClick={()=>
+                                            {
+                                                props.setEdit(true)
+                                                props.setEditValue({
+                                                    date: row.date,
+                                                    value: 0
+                                                })
+                                            }}
+                                        >
+                                            <Edit/>
+                                        </button>
+                                        <button
+                                            style={{
+                                                backgroundColor: "transparent",
+                                                color: `#7e7e7e`,
+                                                border: "none",
+                                                transition: ".1s ease",
+                                                cursor: "pointer",
+                                            }}
+                                            onMouseEnter={(e) =>
+                                            {
+                                                e.currentTarget.style.color = "#D1495B";
+                                            }}
+                                            onMouseLeave={(e) =>
+                                            {
+                                                e.currentTarget.style.color = "#7e7e7e";
+                                            }}
+                                            onClick={()=>
+                                            {
+                                                props.onDelete(row.date)
+                                            }}
+                                        >
+                                            <Delete/>
+                                        </button>
+                                    </div>
+
+                            </TableCell>
+
+                        </TableRow>
+                    ))
+                }
             </TableBody>
         </Table>
     </TableContainer>

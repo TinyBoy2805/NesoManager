@@ -10,6 +10,7 @@ import Goal from '../pages/Goal/Goal';
 import Header from '../Header/Header';
 import { useEffect } from 'react';
 import Finance from '../pages/Finance/Finance';
+import Settings from '../pages/Settings/Settings';
 
 const Contents = () =>
 {
@@ -34,6 +35,7 @@ const Contents = () =>
                     <Route path='/goal' element={<Goal/>}/>
                     <Route path='/statistic' element={<Statistics/>}/>
                     <Route path='/finance' element={<Finance/>}/>
+                    <Route path='/settings' element={<Settings/>}/>
                 </Routes>
             </div>
         </>
