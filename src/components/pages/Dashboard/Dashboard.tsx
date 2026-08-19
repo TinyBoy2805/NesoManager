@@ -1,8 +1,8 @@
 import scss from './Dashboard.module.scss'
-import { AccountBalanceWallet, CalendarMonth, ShowChart } from '@mui/icons-material'
+import { AccountBalanceWallet, ArrowForward, CalendarMonth, EmojiEvents, Equalizer, Flag, LocalFireDepartment, ShowChart } from '@mui/icons-material'
 import AreaChartComponent from '../../Charts/AreaChartComponent'
 import PieChartComponent from '../../Charts/PieChartComponent';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import NXPCPrice from './Cards/CurrencyCards/NXPCPrice';
 import NXPCtoVND from './Cards/CurrencyCards/NXPCtoVND';
 import USDtoVND from './Cards/CurrencyCards/USDtoVND';
@@ -12,10 +12,17 @@ import { db } from '../../../firebase/firebase';
 import { formatCurrency2 } from '../../../utils/formatCurrency';
 import DailyGoalChart from '../../Charts/DailyGoalChart';
 import { useCurrencyStore } from '../../../utils/CurrencyStore';
+import PieChartWithNeedle from '../../Charts/GaugeChart';
+import { useNavigate } from 'react-router-dom';
+import { SidebarData } from '../../Sidebar/SidebarData';
+import { formatDate1 } from '../../../utils/formatDate';
+
 
 const TODAY = dayjs().format("YYYY-MM-DD")
 export const FIVE_MINUTES = 5 * 60 * 1000
 export const DAY_OF_MONTH = 30
+
+
 
 const Dashboard = ()=>
 {
@@ -41,6 +48,7 @@ const Dashboard = ()=>
         farmIncome: 0
     })
 
+    const [cnt, setCnt] = useState<number>(0)
     const totalMonthValue = monthlyIncome.bossIncome + monthlyIncome.farmIncome + monthlyIncome.marketIncome
     const percent = dailyGoal > 0 ? Number((totalMonthValue / (dailyGoal*DAY_OF_MONTH))*100).toFixed(2) : 0
 
@@ -98,6 +106,12 @@ const Dashboard = ()=>
     }, [])
 
 
+
+    const [recordValue, setRecordValue] = useState({
+        highestRecord: 0,
+        highestDate: ""
+    })
+
     useEffect(()=>
     {
         const getMonthlyValue = async ()=>
@@ -148,20 +162,26 @@ const Dashboard = ()=>
                 let i = 0;
                 const length = boss.length
                 const value = []
-
+                let max = 0
+                let date = ""
                 while(i < length)
                 {
                     const day = boss[i].date
                     const profit = boss[i].value + market[i].value + farm[i].value
-
                     const obj: {day: string, profit: number} = {day: day, profit: profit}
                     value.push(obj)
-
+                    if(max < profit)
+                    {
+                        max = profit
+                        date = boss[i].date
+                    }
                     i++;
                 }
 
-                setMonthlyValue(value)
+                setRecordValue({highestRecord: max, highestDate: date})
 
+                setMonthlyValue(value)
+                setCnt(length)
 
                 let totalBoss = 0
                 let totalMarket = 0
@@ -240,6 +260,25 @@ const Dashboard = ()=>
         { name: "Marketplace", value: monthlyIncome.marketIncome },
     ];
 
+    const barRef = useRef<HTMLDivElement>(null)
+    const [length, setLength] = useState<number>(0)
+    const performance = ((dailyValue.bossIncome + dailyValue.farmIncome + dailyValue.marketIncome) / dailyGoal) * 100
+
+
+    useEffect(()=>
+    {
+        if(barRef.current)
+        {
+            const barLength = barRef.current.getBoundingClientRect().width
+            const l = (performance) * barLength / 100
+            setLength(l)
+        }
+    }, [performance])
+
+
+
+    const navigate = useNavigate()
+
 
 
     return (
@@ -298,6 +337,81 @@ const Dashboard = ()=>
             </div>
 
             <div className={scss.container3}>
+                <div className={scss.bento1}>
+                    <header>
+                        <h3><LocalFireDepartment style={{color: "#858AE3"}}/>Income Performance</h3>
+                    </header>
+                    <div className={scss.content}>
+                        <div className={scss.chart}>
+                            <PieChartWithNeedle maxValue={Math.max(totalMonthValue/cnt, (dailyValue.bossIncome + dailyValue.farmIncome + dailyValue.marketIncome)*1.1)} value={(dailyValue.bossIncome + dailyValue.farmIncome + dailyValue.marketIncome)}/>
+                        </div>
+                        <div className={scss.info}>
+                            <p>{
+                                    (((dailyValue.bossIncome + dailyValue.farmIncome + dailyValue.marketIncome)/(totalMonthValue/cnt))*100).toFixed(2)
+                                }%</p>
+                            <p>
+                                {
+                                    ((((dailyValue.bossIncome + dailyValue.farmIncome + dailyValue.marketIncome)/(totalMonthValue/cnt))*100)) < 100
+                                    ? <span>Lower than average </span>: <span>Higher than average </span>
+                                }
+                                <span style={{color: "#fafafa"}}>{(Math.abs(((((dailyValue.bossIncome + dailyValue.farmIncome + dailyValue.marketIncome)/(totalMonthValue/cnt))*100)-100))).toFixed(2)}%</span>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                <div className={scss.bento2}>
+                    <header>
+                        <h3><EmojiEvents style={{color: "#858AE3"}}/>All-time high record</h3>
+                    </header>
+                    <div className={scss.content}>
+                        <div className={scss.part1}>
+                            <p><span style={{color: "#BCE784", fontSize: "23px"}}>{formatCurrency2(recordValue.highestRecord)}</span> <span style={{color: "rgba(255,255,255,0.6)", fontSize:"13px"}}>neso</span></p>
+                            <p style={{color: "rgba(255,255,255,0.6)", fontSize:"15px"}}>recorded on <span style={{color: "#858AE3"}}>{formatDate1(recordValue.highestDate)}</span></p>
+                        </div>
+                        <div className={scss.line}></div>
+                        <div className={scss.part2}>
+                            <p style={{color: "rgba(255,255,255,0.9)"}}>Highest daily income</p>
+                            <p style={{color: "rgba(255,255,255,0.6)"}}>✦ <span style={{color: "#BCE784", fontSize: "23px"}}>{((recordValue.highestRecord/(totalMonthValue/cnt))*100).toFixed(2)}%</span> vs daily AVg</p>
+                        </div>
+                    </div>
+                </div>
+                <div className={scss.bento3}>
+                    <header>
+                        <h3><Equalizer style={{color: "#858AE3"}}/>daily average</h3>
+                    </header>
+                    <div className={scss.content}>
+                        <p className={scss.data}>{formatCurrency2(totalMonthValue/cnt)} <span>neso / day</span></p>
+                        <p className={scss.unit}>● from all recorded days</p>
+                    </div>
+                </div>
+                <div className={scss.bento4}>
+                    <header>
+                        <h3><Flag style={{color: "#858AE3"}}/> Today's Goal</h3>
+                        <button onClick={()=>
+                            {
+                                navigate(SidebarData[4].route)
+                            }}><ArrowForward/></button>
+                    </header>
+                    <div className={scss.chart}>
+                        <div className={scss.info}>
+                            <p className={scss.percent}>{(performance >= 100)?"100":`${performance}`}%</p>
+                            <p className={scss.label}>
+                                {
+                                    ((dailyValue.bossIncome + dailyValue.farmIncome + dailyValue.marketIncome) >= dailyGoal)
+                                    ? <span style={{color: "#BCE784"}}>Completed!</span>
+                                    : <span>{formatCurrency2(dailyGoal - (dailyValue.bossIncome + dailyValue.farmIncome + dailyValue.marketIncome))} neso left</span>
+                                }
+                            </p>
+                        </div>
+                        <div className={scss.barContainer} ref={barRef}>
+                            <div className={scss.bar} style={{width:`${length}px`}}></div>
+                            <div className={scss.barBackground}></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div className={scss.container4}>
                 <div className={scss.bento1}>
                     <h3>Profit Overview</h3>
                     <AreaChartComponent data={monthlyValue}></AreaChartComponent>

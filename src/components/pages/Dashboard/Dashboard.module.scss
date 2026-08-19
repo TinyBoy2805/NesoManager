@@ -1,6 +1,12 @@
 @use '../../../styles/abstracts/variables' as var;
 @use '../../../styles/abstracts/mixins' as mixins;
-
+$black:#111217;
+$brownl:#70392F;
+$brownd:#612E25;
+$yellow:#FFDC01;
+$orange:#FDAC01;
+$red:#F73B01;
+$animationtime:1.5s;
 
 .container1
 {
@@ -123,6 +129,280 @@
 
 .container3
 {
+    display: grid;
+    gap: 12px;
+    padding: 0 24px;
+    padding: 24px;
+    display: grid;
+    grid-template-rows: repeat(6, 45px);
+    grid-template-columns: repeat(5, 1.2fr);
+    gap: 1rem;
+    grid-template-areas:
+        "bento1 bento1 bento2 bento2 bento2"
+        "bento1 bento1 bento2 bento2 bento2"
+        "bento1 bento1 bento2 bento2 bento2"
+        "bento1 bento1 bento3 bento4 bento4"
+        "bento1 bento1 bento3 bento4 bento4"
+        "bento1 bento1 bento3 bento4 bento4"
+    ;
+    .bento1
+    {
+        grid-area: bento1;
+        background-color: var.$c1;
+        border-radius: 10px;
+        box-shadow: rgba(255, 255, 255, 0.05) 0px 6px 24px 0px, rgba(255, 255, 255, 0.08) 0px 0px 0px 1px;
+        border: 1px solid transparent;
+        padding: 16px;
+        header
+        {
+            h3
+            {
+                display: flex;
+                gap: 8px;
+                color: rgba(var.$c7, 80%);
+            }
+        }
+
+        .content
+        {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            margin-top: -116px;
+            gap: 8px;
+            .chart
+            {
+                width: 100%;
+                height: 320px;
+            }
+
+            .info
+            {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 8px;
+                color: var.$c7;
+
+                p:nth-child(1)
+                {
+                    font-size: 35px;
+                    font-weight: bold;
+                    color: var.$c4;
+                }
+                p:nth-child(2)
+                {
+                    font-size: 13px;
+                    color: rgba(var.$c7, 80%);
+                }
+            }
+        }
+
+
+
+    }
+
+    .bento2
+    {
+        grid-area: bento2;
+        background-color: var.$c1;
+        border-radius: 10px;
+        box-shadow: rgba(255, 255, 255, 0.05) 0px 6px 24px 0px, rgba(255, 255, 255, 0.08) 0px 0px 0px 1px;
+        border: 1px solid transparent;
+        padding: 16px;
+
+        header
+        {
+            h3
+            {
+                display: flex;
+                gap: 8px;
+                color: rgba(var.$c7, 80%);
+            }
+        }
+
+        .content
+        {
+            color: var.$c7;
+            display: flex;
+            align-items: center;
+            height: 100%;
+            justify-content: space-around;
+
+
+            .part1, .part2
+            {
+                display: flex;
+                flex-direction: column;
+                gap: 8px;
+            }
+
+            .line
+            {
+                width: 1px;
+                height: 50%;
+                background-color: rgba(var.$c7, 70%);
+            }
+
+        }
+
+    }
+
+    .bento3
+    {
+        grid-area: bento3;
+        background-color: var.$c1;
+        border-radius: 10px;
+        box-shadow: rgba(255, 255, 255, 0.05) 0px 6px 24px 0px, rgba(255, 255, 255, 0.08) 0px 0px 0px 1px;
+        border: 1px solid transparent;
+        padding: 16px;
+
+        header
+        {
+            // background-color: red;
+            h3
+            {
+                display: flex;
+                gap: 8px;
+                color: rgba(var.$c7, 80%);
+            }
+        }
+
+        .content
+        {
+            display: flex;
+            justify-content: space-evenly;
+            align-items: center;
+            flex-direction: column;
+            padding: 24px 0;
+            gap: 24px;
+
+            .data
+            {
+                display: flex;
+                align-items: end;
+                gap: 8px;
+                font-size: 35px;
+                font-weight: bold;
+                color: var.$c2;
+                width: 100%;
+                span
+                {
+                    font-size: 12px;
+                    color: rgba(var.$c7, 60%);
+                }
+            }
+
+            .unit
+            {
+                width: 100%;
+                font-size: 14px;
+                color: rgba(var.$c7, 30%);
+            }
+
+        }
+    }
+
+    .bento4
+    {
+        grid-area: bento4;
+        background-color: var.$c1;
+        border-radius: 10px;
+        box-shadow: rgba(255, 255, 255, 0.05) 0px 6px 24px 0px, rgba(255, 255, 255, 0.08) 0px 0px 0px 1px;
+        border: 1px solid transparent;
+        padding: 16px;
+
+        header
+        {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            h3
+            {
+                display: flex;
+                gap: 8px;
+                color: rgba(var.$c7, 80%);
+            }
+
+            button
+            {
+                background-color: transparent;
+                border: none;
+                color: rgba(var.$c7, 0.6);
+                transition: .2s ease;
+                cursor: pointer;
+
+                &:hover
+                {
+                    color: var.$c7;
+                }
+            }
+
+        }
+
+        .chart
+        {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 12px;
+            margin-top: -1rem;
+
+           .info
+           {
+                display: flex;
+                align-items: end;
+                justify-content: space-between;
+                .percent
+                {
+                    font-size: 35px;
+                    color: var.$c7;
+                }
+
+                .label
+                {
+                    font-size: 13px;
+                    color: rgba(var.$c7, 0.8);
+                }
+           }
+
+
+            .barContainer
+            {
+                position: relative;
+                width: 100%;
+                height: 15px;
+                display: flex;
+                justify-content: flex-start;
+                align-items: center;
+
+                .bar
+                {
+                    background-color: rgba(var.$c4, 1);
+                    height: 100%;
+                    border-radius: 100px;
+                    z-index: 1;
+                }
+
+                .barBackground
+                {
+                    width: 100%;
+                    height: 100%;
+                    background-color: rgba(var.$c7, 5%);
+                    position: absolute;
+                    border-radius: 100px;
+                }
+
+            }
+        }
+    }
+}
+
+.container4
+{
     padding: 24px;
     display: grid;
     grid-template-rows: repeat(6, 100px);
@@ -189,3 +469,100 @@
 }
 
 
+@keyframes goalGlow {
+    0% {
+        background-position: 0% 50%;
+    }
+
+    50% {
+        background-position: 100% 50%;
+    }
+
+    100% {
+        background-position: 0% 50%;
+    }
+}
+
+
+@keyframes appear
+{
+    from
+    {
+        opacity: 0;
+    }
+
+    to
+    {
+        opacity: 1;
+    }
+}
+
+@keyframes flameodd {
+   0%, 100% {
+      width:0%;
+      height:0%;
+   }
+   25% {
+      width:100%;
+      height:100%;
+   }
+   0% {
+      background-color:$yellow;
+      z-index:1000000;
+   }
+   40% {
+      background-color:$orange;
+      z-index:1000000;
+   }
+   100% {
+      background-color:$red;
+      z-index:-10;
+   }
+   0% {
+      right:0%;
+      bottom:0%;
+   }
+   25% {
+      right:1%;
+      bottom:2%;
+   }
+   100% {
+      right:150%;
+      bottom:170%;
+   }
+}
+
+@keyframes flameeven {
+   0%, 100% {
+      width:0%;
+      height:0%;
+   }
+   25% {
+      width:100%;
+      height:100%;
+   }
+   0% {
+      background-color:$yellow;
+      z-index:1000000;
+   }
+   40% {
+      background-color:$orange;
+      z-index:1000000;
+   }
+   100% {
+      background-color:$red;
+      z-index:-10;
+   }
+   0% {
+      right:0%;
+      bottom:0%;
+   }
+   25% {
+      right:2%;
+      bottom:1%;
+   }
+   100% {
+      right:170%;
+      bottom:150%;
+   }
+}

@@ -17,10 +17,11 @@ const PieChartComponent = (props: { data: PieData[] })=>
                     cy="50%"
                     innerRadius={60}          // tạo hiệu ứng donut
                     outerRadius={90}
-                    paddingAngle={3}
+                    paddingAngle={5}
                     dataKey="value"
                     stroke="#1a1a1a"          // c1
                     strokeWidth={2}
+                    // cornerRadius={50}
                 >
                 {props.data.map((_: PieData, index: number) => (
                     <Cell

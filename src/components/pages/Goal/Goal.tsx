@@ -72,16 +72,25 @@ const Goal = ()=>
     {
         const getDailyValue = async ()=>
         {
-            const bossValue = await get(ref(db, `boss_income/${TODAY}`)).then((snapshot)=>(snapshot.exists() ? snapshot.val().value : 0)).catch(err=>console.log(err))
-            const marketValue = await get(ref(db, `market_income/${TODAY}`)).then((snapshot)=>(snapshot.exists() ? snapshot.val().value : 0)).catch(err=>console.log(err))
-            const farmValue = await get(ref(db, `farm_income/${TODAY}`)).then((snapshot)=>(snapshot.exists() ? snapshot.val().value : 0)).catch(err=>console.log(err))
+            try
+            {
 
-            setDailyValue({
-                bossIncome: bossValue,
-                marketIncome: marketValue,
-                farmIncome: farmValue
-            })
+                const [bossSnap, marketSnap, farmSnap] = await Promise.allSettled([
+                    get(ref(db, `boss_income/${TODAY}`)).then((snapshot)=>(snapshot.exists() ? snapshot.val().value : 0)).catch(err=>console.log(err)),
+                    get(ref(db, `market_income/${TODAY}`)).then((snapshot)=>(snapshot.exists() ? snapshot.val().value : 0)).catch(err=>console.log(err)),
+                    get(ref(db, `farm_income/${TODAY}`)).then((snapshot)=>(snapshot.exists() ? snapshot.val().value : 0)).catch(err=>console.log(err))
+                ])
 
+                setDailyValue({
+                    bossIncome: bossSnap.status === 'fulfilled' ? bossSnap.value : 0,
+                    marketIncome:  marketSnap.status === 'fulfilled' ? marketSnap.value : 0,
+                    farmIncome:  farmSnap.status === 'fulfilled' ? farmSnap.value : 0,
+                })
+
+            }catch(err)
+            {
+                console.log(err)
+            }
         }
         getDailyValue()
 
